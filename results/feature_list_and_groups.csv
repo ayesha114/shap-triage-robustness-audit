@@ -1,0 +1,91 @@
+,feature_group
+Total_Reimbursement,Financial intensity
+Mean_Reimbursement,Financial intensity
+Median_Reimbursement,Financial intensity
+Max_Reimbursement,Financial intensity
+Std_Reimbursement,Financial intensity
+Total_Deductible,Financial intensity
+Mean_Deductible,Financial intensity
+IP_Total_Reimbursement,Financial intensity
+OP_Total_Reimbursement,Financial intensity
+Mean_IP_Annual_Reimb,Financial intensity
+Mean_OP_Annual_Reimb,Financial intensity
+Mean_IP_Annual_Deduct,Financial intensity
+Mean_OP_Annual_Deduct,Financial intensity
+Total_Claim_Count,Claim volume and repetition
+IP_Claim_Count,Claim volume and repetition
+Unique_Beneficiaries,Claim volume and repetition
+Mean_ClaimDuration,Temporal utilization
+Max_ClaimDuration,Temporal utilization
+Total_ClaimDuration,Temporal utilization
+Std_ClaimDuration,Temporal utilization
+Mean_AdmDuration,Temporal utilization
+Max_AdmDuration,Temporal utilization
+Total_AdmDuration,Temporal utilization
+Mean_nDiag,Coding complexity
+Max_nDiag,Coding complexity
+Mean_nProc,Coding complexity
+Share_HasProc,Coding complexity
+Share_HasAdmitDiag,Coding complexity
+Unique_DiagGroup,Coding complexity
+Unique_AdmitDiag,Coding complexity
+Unique_PrimaryDiag,Coding complexity
+Unique_Attending,Physician structure
+Unique_Operating,Physician structure
+Unique_OtherPhysician,Physician structure
+Share_With_Operating,Physician structure
+Mean_Age,Beneficiary case mix
+Max_Age,Beneficiary case mix
+Share_Dead,Beneficiary case mix
+Share_Renal,Beneficiary case mix
+Mean_ChronicCount,Beneficiary case mix
+Unique_Race,Beneficiary diversity
+Unique_State,Beneficiary diversity
+Unique_County,Beneficiary diversity
+Share_Male,Other provider profile
+Mean_PartA_Months,Other provider profile
+Mean_PartB_Months,Other provider profile
+Share_Chronic_Alzheimer,Beneficiary case mix
+Share_Chronic_Heartfailure,Beneficiary case mix
+Share_Chronic_KidneyDisease,Beneficiary case mix
+Share_Chronic_Cancer,Beneficiary case mix
+Share_Chronic_ObstrPulmonary,Beneficiary case mix
+Share_Chronic_Depression,Beneficiary case mix
+Share_Chronic_Diabetes,Beneficiary case mix
+Share_Chronic_IschemicHeart,Beneficiary case mix
+Share_Chronic_Osteoporasis,Beneficiary case mix
+Share_Chronic_rheumatoidarthritis,Beneficiary case mix
+Share_Chronic_stroke,Beneficiary case mix
+OP_Claim_Count,Claim volume and repetition
+Claims_per_Beneficiary,Claim volume and repetition
+Reimb_per_Beneficiary,Financial intensity
+Deductible_per_Beneficiary,Financial intensity
+Deductible_to_Reimb_Ratio,Financial intensity
+IP_Claim_Share,Claim volume and repetition
+IP_Reimb_Share,Financial intensity
+Attending_per_Claim,Physician structure
+Beneficiaries_per_Attending,Physician structure
+Diag_Variety_per_Claim,Coding complexity
+Max_to_Mean_Reimb,Financial intensity
+IP_Mean_Reimbursement,Financial intensity
+OP_Mean_Reimbursement,Financial intensity
+IP_Mean_Deductible,Financial intensity
+OP_Mean_Deductible,Financial intensity
+Bene_Annual_Reimb_Mean,Financial intensity
+Reimb_per_Claim_Day,Financial intensity
+Dup_Claim_Share,Claim volume and repetition
+Same_Day_Claim_Share,Claim volume and repetition
+Repeat_Diag_Share,Claim volume and repetition
+Activity_Span_Days,Temporal utilization
+Mean_Rebill_Gap,Temporal utilization
+IP_Mean_ClaimDuration,Temporal utilization
+Dead_Claim_Share,Beneficiary case mix
+Share_Age_85plus,Beneficiary case mix
+Share_With_OtherPhysician,Physician structure
+Claims_per_Attending,Physician structure
+Max_Claims_per_Beneficiary,Claim volume and repetition
+Share_Bene_Multi_Claim,Claim volume and repetition
+Top_Attending_Share,Physician structure
+Unique_Diag_All,Coding complexity
+Unique_Proc_All,Coding complexity
+Diag_Codes_per_Claim_Unique,Coding complexity

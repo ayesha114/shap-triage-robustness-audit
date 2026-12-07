@@ -1,0 +1,4 @@
+,ROC_AUC,PR_AUC,F1
+Full features,0.951 ± 0.007,0.750 ± 0.018,0.691 ± 0.025
+Scale-only features,0.934 ± 0.005,0.694 ± 0.031,0.589 ± 0.015
+Non-scale/context features,0.951 ± 0.008,0.740 ± 0.025,0.693 ± 0.022

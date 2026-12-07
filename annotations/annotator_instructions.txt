@@ -1,0 +1,7 @@
+Each row shows a provider's top risk drivers (why a model flagged it, most important first) and ONE audit policy concept.
+Rate how useful that concept is for reviewing THIS provider, in your own column (relevance_A or relevance_B):
+  2 = directly targets one of the top 3 drivers
+  1 = relates to a lower-ranked driver, or is useful general context
+  0 = does not address any listed driver
+Rate every row on its own. Do not discuss ratings with the other annotator. Do not change, delete or reorder columns.
+Save as CSV named annotation_sheet_filled.csv with both columns filled.

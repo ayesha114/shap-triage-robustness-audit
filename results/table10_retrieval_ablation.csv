@@ -1,0 +1,4 @@
+,Providers,Retrievals,Unique_concepts,Unique_entries,Risk_categories,Concept_HHI,Group_alignment,Keyword_alignment
+Pure embedding,100.0,600.0,20.0,20.0,7.0,0.078,0.782,0.357
+SHAP-guided hybrid,100.0,600.0,19.0,19.0,6.0,0.108,0.945,0.64
+Rule-only SHAP group,100.0,600.0,10.0,10.0,3.0,0.136,1.0,0.557

@@ -1,0 +1,13 @@
+comparison,metric,mean_diff,t,p_value,p_holm
+XGBoost − Random forest,ROC_AUC,0.001,0.34,0.7383,1.0
+XGBoost − Random forest,PR_AUC,0.0185,1.78,0.0885,0.7965
+XGBoost − Random forest,F1,0.0443,2.96,0.0069,0.0759
+XGBoost − Logistic regression,ROC_AUC,0.002,0.81,0.4247,1.0
+XGBoost − Logistic regression,PR_AUC,0.0196,1.49,0.1486,0.9688
+XGBoost − Logistic regression,F1,0.0762,4.77,0.0001,0.0012
+Random forest − Logistic regression,ROC_AUC,0.001,0.33,0.7471,1.0
+Random forest − Logistic regression,PR_AUC,0.0011,0.08,0.9388,1.0
+Random forest − Logistic regression,F1,0.0319,1.53,0.1384,0.9688
+XGBoost: extended − base features,ROC_AUC,0.002,1.06,0.2986,1.0
+XGBoost: extended − base features,PR_AUC,0.0104,2.29,0.0312,0.312
+XGBoost: extended − base features,F1,0.0179,1.69,0.103,0.824

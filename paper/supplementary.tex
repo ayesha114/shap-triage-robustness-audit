@@ -1,0 +1,66 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}
+\usepackage{booktabs,amsmath,xcolor}
+\begin{document}
+\begin{center}\Large Supplementary Material\\[2pt]\normalsize Beyond Predictive Reproducibility: A Multi-Seed Robustness Audit of SHAP-Guided Healthcare Provider Triage\end{center}
+
+\section*{S1. Holm-adjusted model comparisons}
+Corrected resampled $t$-tests over 25 folds (5$\times$5 repeated stratified cross-validation). The Holm family comprises all twelve comparisons below. The mean difference is the effect size in metric units.
+\begin{table}[h]\centering\small
+\begin{tabular}{llrrrr}\toprule
+Comparison & Metric & Mean diff. & $t$ & $p$ & $p_{\mathrm{Holm}}$\\\midrule
+XGBoost -- Random forest & ROC AUC & +0.0010 & 0.34 & 0.738 & 1.000\\
+XGBoost -- Random forest & PR AUC & +0.0185 & 1.78 & 0.088 & 0.796\\
+XGBoost -- Random forest & F1 & +0.0443 & 2.96 & 0.007 & 0.076\\
+XGBoost -- Logistic regression & ROC AUC & +0.0020 & 0.81 & 0.425 & 1.000\\
+XGBoost -- Logistic regression & PR AUC & +0.0196 & 1.49 & 0.149 & 0.969\\
+XGBoost -- Logistic regression & F1 & +0.0762 & 4.77 & $<$0.001 & 0.001\\
+Random forest -- Logistic regression & ROC AUC & +0.0010 & 0.33 & 0.747 & 1.000\\
+Random forest -- Logistic regression & PR AUC & +0.0011 & 0.08 & 0.939 & 1.000\\
+Random forest -- Logistic regression & F1 & +0.0319 & 1.53 & 0.138 & 0.969\\
+XGBoost: extended -- base features & ROC AUC & +0.0020 & 1.06 & 0.299 & 1.000\\
+XGBoost: extended -- base features & PR AUC & +0.0104 & 2.29 & 0.031 & 0.312\\
+XGBoost: extended -- base features & F1 & +0.0179 & 1.69 & 0.103 & 0.824\\
+\bottomrule\end{tabular}\end{table}
+
+\section*{S2. Composition-aware null models}
+Silhouette of K-means on standardized group-SHAP shares versus a moment-fitted Dirichlet null, and on CLR-transformed shares versus a multivariate Gaussian null in CLR space with the observed covariance. Null values are mean $\pm$ SD; $p=(1+\#\{\text{null}\geq\text{observed}\})/(1+R)$. A pseudo-count of $10^{-3}$ percentage points was added before closure (no zero shares were observed).
+\begin{table}[h]\centering\small
+\begin{tabular}{rrrrrrrr}\toprule
+$K$ & $R$ & Shares & Dirichlet null & $p$ & CLR & Gaussian null & $p$\\\midrule
+2 & 199 & 0.200 & 0.114 $\pm$ 0.003 & 0.005 & 0.197 & 0.154 $\pm$ 0.004 & 0.005\\
+3 & 199 & 0.151 & 0.110 $\pm$ 0.003 & 0.005 & 0.131 & 0.131 $\pm$ 0.004 & 0.455\\
+4 & 999 & 0.150 & 0.116 $\pm$ 0.004 & 0.001 & 0.132 & 0.118 $\pm$ 0.003 & 0.001\\
+5 & 199 & 0.155 & 0.121 $\pm$ 0.004 & 0.005 & 0.133 & 0.115 $\pm$ 0.003 & 0.005\\
+6 & 199 & 0.161 & 0.127 $\pm$ 0.003 & 0.005 & 0.138 & 0.114 $\pm$ 0.003 & 0.005\\
+7 & 199 & 0.161 & 0.132 $\pm$ 0.004 & 0.005 & 0.135 & 0.112 $\pm$ 0.003 & 0.005\\
+8 & 199 & 0.162 & 0.136 $\pm$ 0.004 & 0.005 & 0.131 & 0.111 $\pm$ 0.003 & 0.005\\
+\bottomrule\end{tabular}\end{table}
+
+\section*{S3. Driver-alignment rating protocol}
+The 390 provider--concept pairs (30 providers) were presented without retrieval-method identifiers or feature-group labels. Ratings in both passes (columns \texttt{relevance\_A} and \texttt{relevance\_B}) were generated with OpenAI GPT-5 using the rubric below and were then manually reviewed by one of the authors. The ratings are therefore AI-assisted and are not independent human relevance judgments.
+
+\medskip\noindent\fbox{\parbox{0.95\linewidth}{\small Each row shows a provider's top risk drivers (why a model flagged it, most important first) and ONE audit policy concept.\\
+Rate how useful that concept is for reviewing THIS provider, in your own column (relevance\_A or relevance\_B):\\
+  2 = directly targets one of the top 3 drivers\\
+  1 = relates to a lower-ranked driver, or is useful general context\\
+  0 = does not address any listed driver\\
+Rate every row on its own. Do not discuss ratings with the other annotator. Do not change, delete or reorder columns.\\
+Save as CSV named annotation\_sheet\_filled.csv with both columns filled.}}
+
+\medskip The blinded sheet, the method key and both rating columns are provided as \texttt{data/annotation\_sheet\_filled.csv} and \texttt{data/annotation\_key\_DO\_NOT\_SHARE.csv}.
+
+\section*{S4. Fixed held-out cohort stability}
+Five XGBoost models retrained on the reference training split with new seeds explain the same 271 highest-risk held-out providers (top 20\% of the held-out split under the reference model). Cohort Jaccard compares each model's top-271 held-out providers with the fixed cohort; ARI compares K-means partitions ($K=4$) of the identical providers; top-5 Jaccard is the mean overlap of each provider's five strongest positive SHAP features; TV is the mean total-variation distance between group-share profiles in percentage points. Bootstrap Jaccard of the reference partition on this cohort: 0.604, 0.742, 0.448 and 0.693.
+\begin{table}[h]\centering\small
+\begin{tabular}{rrrrrrr}\toprule
+Seed & Test ROC AUC & Cohort Jaccard & Top-100 Jaccard & ARI & Top-5 Jaccard & TV\\\midrule
+0 & 0.964 & 0.922 & 0.923 & 0.371 & 0.679 & 5.05\\
+1 & 0.965 & 0.895 & 0.905 & 0.368 & 0.703 & 5.14\\
+2 & 0.963 & 0.895 & 0.923 & 0.434 & 0.744 & 5.13\\
+3 & 0.966 & 0.889 & 0.905 & 0.505 & 0.684 & 5.16\\
+4 & 0.964 & 0.915 & 0.905 & 0.448 & 0.726 & 5.33\\
+\bottomrule\end{tabular}\end{table}
+
+\end{document}

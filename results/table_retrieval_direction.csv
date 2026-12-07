@@ -1,0 +1,9 @@
+backend,cohort,uniq pure → hybrid → rule,HHI pure → hybrid → rule,hybrid more diverse (paper's claim),MMR at least as diverse as hybrid
+bge-base,top-100 full data (paper),13 → 15 → 10,0.136 → 0.123 → 0.136,True,False
+bge-base,top-100 held-out test,18 → 15 → 17,0.124 → 0.121 → 0.134,False,False
+bge-small,top-100 full data (paper),17 → 12 → 10,0.124 → 0.129 → 0.136,False,True
+bge-small,top-100 held-out test,17 → 17 → 17,0.114 → 0.128 → 0.134,False,True
+sbert-minilm,top-100 full data (paper),19 → 17 → 10,0.120 → 0.115 → 0.136,False,True
+sbert-minilm,top-100 held-out test,18 → 16 → 17,0.117 → 0.117 → 0.134,False,True
+tfidf,top-100 full data (paper),20 → 19 → 10,0.083 → 0.106 → 0.136,False,True
+tfidf,top-100 held-out test,20 → 20 → 17,0.075 → 0.096 → 0.134,False,True

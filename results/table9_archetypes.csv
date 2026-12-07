@@ -1,0 +1,5 @@
+cluster,providers,positive_rate,mean_risk,Physician structure,Beneficiary diversity,Claim volume and repetition,Temporal utilization,Coding complexity,Beneficiary case mix,Financial intensity,Other provider profile,top_groups
+0,349,0.407,0.535,7.773,1.785,7.301,31.424,4.371,16.6,28.972,1.774,Temporal utilization; Financial intensity; Beneficiary case mix
+1,353,0.204,0.386,6.422,2.076,9.911,24.006,5.173,21.869,28.405,2.138,Financial intensity; Temporal utilization; Beneficiary case mix
+2,108,0.843,0.86,5.698,1.345,19.842,17.548,9.791,12.946,31.386,1.444,Financial intensity; Claim volume and repetition; Temporal utilization
+3,272,0.71,0.827,5.895,1.51,7.481,24.69,5.047,14.463,39.387,1.527,Financial intensity; Temporal utilization; Beneficiary case mix

@@ -1,0 +1,41 @@
+backend,cohort,method,Unique_concepts,Risk_categories,Concept_HHI,Group_alignment,Keyword_alignment
+tfidf,top-100 full data (paper),pure,20,7,0.083,0.685,0.428
+tfidf,top-100 full data (paper),hybrid,19,6,0.106,0.92,0.655
+tfidf,top-100 full data (paper),rule_only,10,3,0.136,1.0,0.557
+tfidf,top-100 full data (paper),mmr,19,7,0.084,0.683,0.44
+tfidf,top-100 full data (paper),random,26,7,0.04,0.512,0.188
+tfidf,top-100 held-out test,pure,20,7,0.075,0.813,0.413
+tfidf,top-100 held-out test,hybrid,20,6,0.096,0.963,0.635
+tfidf,top-100 held-out test,rule_only,17,5,0.134,1.0,0.528
+tfidf,top-100 held-out test,mmr,19,7,0.075,0.813,0.413
+tfidf,top-100 held-out test,random,26,7,0.04,0.51,0.213
+sbert-minilm,top-100 full data (paper),pure,19,6,0.12,0.67,0.48
+sbert-minilm,top-100 full data (paper),hybrid,17,7,0.115,0.928,0.58
+sbert-minilm,top-100 full data (paper),rule_only,10,3,0.136,1.0,0.557
+sbert-minilm,top-100 full data (paper),mmr,20,7,0.112,0.62,0.417
+sbert-minilm,top-100 full data (paper),random,26,7,0.04,0.512,0.188
+sbert-minilm,top-100 held-out test,pure,18,6,0.117,0.71,0.472
+sbert-minilm,top-100 held-out test,hybrid,16,6,0.117,0.952,0.55
+sbert-minilm,top-100 held-out test,rule_only,17,5,0.134,1.0,0.528
+sbert-minilm,top-100 held-out test,mmr,21,7,0.109,0.657,0.412
+sbert-minilm,top-100 held-out test,random,26,7,0.04,0.51,0.213
+bge-small,top-100 full data (paper),pure,17,6,0.124,0.87,0.577
+bge-small,top-100 full data (paper),hybrid,12,5,0.129,1.0,0.562
+bge-small,top-100 full data (paper),rule_only,10,3,0.136,1.0,0.557
+bge-small,top-100 full data (paper),mmr,16,6,0.127,0.858,0.572
+bge-small,top-100 full data (paper),random,26,7,0.04,0.512,0.188
+bge-small,top-100 held-out test,pure,17,6,0.114,0.88,0.578
+bge-small,top-100 held-out test,hybrid,17,6,0.128,0.997,0.545
+bge-small,top-100 held-out test,rule_only,17,5,0.134,1.0,0.528
+bge-small,top-100 held-out test,mmr,17,6,0.115,0.87,0.582
+bge-small,top-100 held-out test,random,26,7,0.04,0.51,0.213
+bge-base,top-100 full data (paper),pure,13,5,0.136,0.798,0.525
+bge-base,top-100 full data (paper),hybrid,15,5,0.123,1.0,0.538
+bge-base,top-100 full data (paper),rule_only,10,3,0.136,1.0,0.557
+bge-base,top-100 full data (paper),mmr,12,5,0.139,0.805,0.525
+bge-base,top-100 full data (paper),random,26,7,0.04,0.512,0.188
+bge-base,top-100 held-out test,pure,18,5,0.124,0.85,0.538
+bge-base,top-100 held-out test,hybrid,15,5,0.121,0.997,0.528
+bge-base,top-100 held-out test,rule_only,17,5,0.134,1.0,0.528
+bge-base,top-100 held-out test,mmr,18,5,0.129,0.843,0.53
+bge-base,top-100 held-out test,random,26,7,0.04,0.51,0.213

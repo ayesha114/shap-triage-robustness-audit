@@ -1,0 +1,7 @@
+{
+ "kappa_A_B": 0.88,
+ "exact_agreement_A_B": 0.905,
+ "kappa_A_LLM": 0.479,
+ "kappa_B_LLM": 0.456,
+ "spearman_ref_LLM": 0.506
+}

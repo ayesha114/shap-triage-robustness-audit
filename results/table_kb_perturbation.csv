@@ -1,0 +1,5 @@
+backend,d_unique_mean,d_unique_sd,d_HHI_mean,share_reps_hybrid_more_diverse
+bge-base,-0.5,2.316,-0.01,0.467
+bge-small,-1.033,1.629,0.005,0.0
+sbert-minilm,-0.267,1.413,-0.002,0.167
+tfidf,-0.733,0.74,0.015,0.0

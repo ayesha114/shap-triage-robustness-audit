@@ -1,0 +1,29 @@
+section,metric,paper,reproduction,status
+Cohort,Providers,5410,5410.0,✓ within ±0.00
+Cohort,Flagged providers,506,506.0,✓ within ±0.00
+Cohort,Features,91,90.0,✓ within ±5.00
+XGBoost held-out (mean of seeds),ROC_AUC,0.957,0.953,✓ within ±0.02
+XGBoost held-out (mean of seeds),PR_AUC,0.736,0.754,✓ within ±0.02
+XGBoost held-out (mean of seeds),F1,0.66,0.69,✗ Δ = +0.030
+XGBoost CV (repeated),ROC_AUC,0.951,0.951,✓ within ±0.02
+XGBoost CV (repeated),PR_AUC,0.736,0.747,✓ within ±0.02
+XGBoost CV (repeated),F1,0.655,0.685,✗ Δ = +0.030
+XGBoost CV (repeated),Brier,0.058,0.05,✓ within ±0.02
+Model ranking,RF ≥ XGBoost on held-out F1,True,False,✗ differs
+Scale confounding (F1),Full,0.655,0.685,✗ Δ = +0.030
+Scale confounding (F1),Scale-only,0.562,0.594,✗ Δ = +0.032
+Scale confounding (F1),Non-scale (paper-style),0.648,0.685,✗ Δ = +0.037
+Scale confounding (F1),Non-scale strict (new),,0.678,"(new analysis, no paper value)"
+Clustering K=4,Silhouette (held-out),0.221,0.171,✗ Δ = -0.050
+Clustering K=4,Seed ARI (held-out),0.908,0.658,✗ Δ = -0.250
+Clustering K=4,Silhouette (full),0.194,0.15,✗ Δ = -0.044
+Clustering K=4,Seed ARI (full),0.993,0.835,✗ Δ = -0.158
+Clustering K=4,Silhouette above permutation null,True,True,✓ same
+Clustering K=4,Claim-volume-led archetype exists,True,True,✓ same
+Retrieval (bge-base),Unique concepts: pure,9,13.0,✗ Δ = +4.000
+Retrieval (bge-base),Concept HHI: pure,0.163,0.136,✗ Δ = -0.027
+Retrieval (bge-base),Unique concepts: hybrid,15,15.0,✓ within ±1.00
+Retrieval (bge-base),Concept HHI: hybrid,0.131,0.123,✓ within ±0.02
+Retrieval (bge-base),Unique concepts: rule_only,18,10.0,✗ Δ = -8.000
+Retrieval (bge-base),Concept HHI: rule_only,0.121,0.136,✓ within ±0.02
+Retrieval (bge-base),Hybrid more diverse than pure,True,True,✓ same

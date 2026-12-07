@@ -1,0 +1,512 @@
+\documentclass[a4paper,conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{balance}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+
+\begin{document}
+
+\title{Beyond Predictive Reproducibility: A Multi-Seed Robustness Audit of SHAP-Guided Healthcare Provider Triage}
+
+% ---- TODO: replace with your author list, affiliations and e-mails ----
+\author{
+\IEEEauthorblockN{First Author\IEEEauthorrefmark{1},
+Second Author\IEEEauthorrefmark{1},
+Third Author\IEEEauthorrefmark{2}}
+\IEEEauthorblockA{\IEEEauthorrefmark{1}Department, University, City, Country}
+\IEEEauthorblockA{\IEEEauthorrefmark{2}Department, University, City, Country\\
+\texttt{first.author@university.edu}}
+}
+
+\maketitle
+
+\begin{abstract}
+Explainable healthcare claims-audit pipelines combine predictive risk models, feature attribution, explanation clustering, policy retrieval and language-model narrative generation, yet reproducibility at the predictive level does not establish the reliability of the downstream components.
+This study reconstructs and systematically evaluates a SHAP-guided provider audit-triage pipeline on a public Medicare dataset of 5,410 providers, of which 9.35\% are flagged.
+The evaluation uses ten train--test split seeds, 5$\times$5 repeated stratified cross-validation with corrected and multiplicity-adjusted tests, provider-size-stratified analysis, bootstrap and composition-aware cluster diagnostics, four retrieval encoders with diversity and random baselines, and narrative faithfulness checks.
+Predictive performance closely matches previously reported results (XGBoost cross-validated ROC AUC 0.951, PR AUC 0.747), and at a budget of 100 audited providers XGBoost reaches a held-out precision of 0.76, an 8.1-fold lift over random selection.
+Flag rates rise from 0.7\% to 27.6\% across size quintiles, although substantial within-quintile discrimination remains.
+Explanation archetypes are sensitive to model retraining (adjusted Rand index 0.28--0.42); when every retrained model explains the same fixed held-out providers, agreement remains low (0.37--0.51) and no cluster meets the predefined bootstrap stability threshold, and in log-ratio space the four-cluster silhouette exceeds a unimodal Gaussian null only modestly (0.132 vs.\ 0.118, $p=0.001$ over 999 replicates).
+The reported diversity advantage of SHAP-guided hybrid retrieval appears in only one of eight encoder--cohort configurations, and after retraining, hybrid retrieval returns the same six concepts for only 49\% of the same held-out providers.
+Exploratory AI-assisted driver-alignment ratings favor hybrid over pure embedding retrieval (nDCG@6 0.789 vs.\ 0.680), with rule-only retrieval highest (0.897); these ratings are not independent human judgments of audit utility.
+Pattern-based analysis finds unsupported peer comparisons in 37 of 50 generated narratives despite high format compliance.
+Stable predictive performance can therefore coexist with unstable explanation partitions, configuration-dependent retrieval and insufficiently grounded narratives.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Explainable artificial intelligence, reproducibility, explanation stability, SHAP, healthcare claims, retrieval-augmented generation, trustworthy AI
+\end{IEEEkeywords}
+
+\section{Introduction}
+Supervised screening of healthcare claims is an established way to direct scarce audit capacity, and recent work increasingly favors models whose outputs auditors can inspect \cite{hancock2023,wang2025,dupreez2025}.
+A recent engineering framework \cite{huang2026} chains five components: provider-level claim aggregates feed a tree-ensemble risk model, SHAP values explain each score, group-level SHAP shares are clustered into explanation archetypes, a hybrid retriever maps each explanation to audit-policy concepts, and a constrained language model drafts a cautious audit narrative.
+The framework reports competitive discrimination, four interpretable archetypes and a gain in retrieved-concept diversity when retrieval is guided by SHAP feature groups.
+
+Each downstream claim, however, rests on a single model fit, a single clustering, a single embedding model and rule-based report checks.
+Unexamined analytical choices of this kind are a common source of irreproducible machine-learning findings \cite{kapoor2023}, and explanations are still often assessed anecdotally rather than measured \cite{nauta2023,zafar2026}.
+This study therefore asks whether predictive reproducibility extends to the explanation, retrieval and narrative components, through five research questions:
+\begin{itemize}
+\item \textbf{RQ1:} How reproducible is predictive performance across train--test splits and model seeds?
+\item \textbf{RQ2:} To what extent is predictive performance associated with provider-size-dependent features?
+\item \textbf{RQ3:} How stable are SHAP-derived explanation archetypes under model retraining and clustering perturbations?
+\item \textbf{RQ4:} How robust are the diversity and driver alignment of SHAP-guided retrieval across retrieval configurations?
+\item \textbf{RQ5:} To what extent do format-compliant LLM narratives contain unsupported assertions?
+\end{itemize}
+
+The principal contributions are:
+(i) a reconstruction-based reproducibility assessment using ten stratified splits and repeated cross-validation with corrected, Holm-adjusted comparisons, complemented by precision, recall and lift at fixed audit budgets;
+(ii) an analysis of provider-size dependence through progressively restricted feature sets, single-feature baselines and within-quintile discrimination;
+(iii) a robustness assessment of SHAP-derived archetypes under bootstrap resampling, alternative algorithms, model retraining on a fixed held-out cohort and composition-aware null models;
+(iv) a comparison of SHAP-guided retrieval across four encoders and five retrieval strategies that separates concept diversity from exploratory driver alignment and measures how explanation instability propagates into retrieved concepts; and
+(v) a narrative assessment that identifies unsupported assertions missed by format-compliance checks.
+
+\section{Related Work}
+
+\subsection{Machine Learning for Healthcare Claim Audit}
+Medicare fraud screening is usually framed as imbalanced classification over provider or claim aggregates.
+Hancock et al.\ used ensemble feature selection to obtain compact, more explainable Medicare fraud models \cite{hancock2023}, and Bounab et al.\ addressed class imbalance in Medicare Part~B data with SMOTE-ENN resampling \cite{bounab2024}.
+Unsupervised anomaly detection is an alternative when labels are scarce \cite{leevy2024}, and interpretable ensembles combine discrimination with SHAP, LIME and partial-dependence analysis \cite{wang2025}.
+A recent systematic review identifies scarce labels, inconsistent data and interpretability as open problems in this domain \cite{dupreez2025}.
+
+\subsection{Explainability and its Evaluation}
+SHAP decomposes a prediction into additive feature contributions \cite{lundberg2017} and is efficient for tree ensembles such as XGBoost \cite{chen2016}.
+Surveys of trustworthy AI emphasize that explanations must be assessed for properties such as correctness and consistency \cite{ali2023}.
+Nauta et al.\ found that a third of XAI studies evaluate explanations only anecdotally \cite{nauta2023}, and a 2026 review of XAI for fraud detection reports that most studies use predictive performance as a proxy for explanation quality \cite{zafar2026}.
+Clustering local explanations inherits these concerns, because cluster validity and stability must be demonstrated before clusters are interpreted \cite{hennig2007}.
+
+\subsection{Explanation Instability and Compositional Structure}
+Many models can fit a dataset almost equally well while relying on different features, a phenomenon known as the Rashomon effect.
+M\"uller et al.\ showed empirically that feature attributions differ across such equally accurate models and that hyperparameter tuning and the choice of comparison metric affect the conclusions \cite{muller2023}.
+Donnelly et al.\ showed that variable importance computed from a single fitted model can be unstable and proposed estimating importance across the set of well-performing models and across bootstrap resamples \cite{donnelly2023}.
+Our retraining experiment applies the same concern to explanation \emph{clusters} rather than to feature rankings.
+Group-SHAP shares are compositional, i.e., non-negative parts of a constant total, which log-ratio analysis was developed to handle \cite{aitchison1982}; clustering of compositional parts should respect the geometry of the simplex \cite{martin2023}.
+We therefore assess archetypes against composition-aware null models in addition to the conventional permutation baseline.
+
+\subsection{Retrieval, Generation and LLM-Based Evaluation}
+Retrieval-augmented generation grounds model outputs in retrieved passages \cite{lewis2020}; in medicine its benefit depends strongly on the corpus and retriever \cite{xiong2024}.
+Dense encoders such as Sentence-BERT \cite{reimers2019} and BGE \cite{xiao2024} are common retrievers, and maximal marginal relevance (MMR) is a standard diversification method \cite{carbonell1998}.
+Generated text can still contain unsupported content \cite{huang2025}.
+LLM judges can approximate human preferences \cite{zheng2023} but exhibit systematic biases \cite{wang2024judge}, so they require sanity checks and independent validation.
+
+\section{Reconstructed Pipeline}
+The present study is a reconstruction-based replication rather than an exact computational reproduction.
+The original feature definitions, policy knowledge base, retrieval rule weights and commercial language models were unavailable, so functionally comparable components were reconstructed from the published description and public resources.
+Differences from the reported findings are therefore evidence about the transferability and robustness of the reconstructed framework, not direct evidence of instability in the unavailable original implementation.
+Fig.~\ref{fig:arch} shows the reconstructed system architecture.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig1_architecture.pdf}
+\caption{Architecture of the reconstructed audit-triage pipeline. Claims and beneficiary records are aggregated per provider (provider labels enter only as the training target), scored by XGBoost and explained with TreeSHAP; group-level SHAP shares are clustered into archetypes, and SHAP drivers guide hybrid retrieval of policy concepts that condition a constrained narrative generator.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{Data and Label}
+We use the public Kaggle Medicare provider dataset\footnote{\url{https://www.kaggle.com/datasets/rohitrox/healthcare-provider-fraud-detection-analysis}} with the four training files used in \cite{huang2026}: provider labels, 40,474 inpatient claims, 517,737 outpatient claims and 138,556 beneficiary records.
+The target \texttt{PotentialFraud} is a weak, provider-level label; 506 of 5,410 providers (9.35\%) are flagged.
+\texttt{PotentialFraud} and the provider identifier are excluded from the feature matrix; the label is used only as the training target and for evaluation (Fig.~\ref{fig:arch}).
+Scores are interpreted as audit-prioritization signals, not fraud determinations.
+
+\subsection{Features, Model and Explanations}
+Records are aggregated per provider into financial, volume, temporal, coding, physician, case-mix and diversity features.
+Because the original 91-feature list is unpublished, we evaluate a base set of 68 features and an extended set of 90 features that adds repetition indicators (duplicate, same-day and repeat-diagnosis claim shares), rebilling gaps and physician concentration; each feature belongs to one of eight domain-informed groups.
+Logistic regression, a decision tree, random forest and XGBoost \cite{chen2016} are trained with class weighting, with $w_+=N_0/N_1$ for XGBoost.
+Median imputation is fitted inside each training pipeline.
+TreeSHAP values $\phi_{ij}$ \cite{lundberg2017} are aggregated over each group $G_k$ into shares
+\begin{equation}
+R_{ik}=100\,\frac{\sum_{j\in G_k}|\phi_{ij}|}{\sum_{\ell}\sum_{j\in G_\ell}|\phi_{ij}|},
+\label{eq:share}
+\end{equation}
+and, following \cite{huang2026}, K-means with $K=4$ is applied to the standardized shares of the 20\% highest-risk providers.
+
+\subsection{Policy Retrieval and Narrative Generation}
+A 26-entry knowledge base covering the original seven risk-indicator categories was constructed.
+For provider $i$ and entry $m$, the hybrid retriever ranks entries by
+\begin{equation}
+H_{im}=\alpha\,\hat s_{im}+(1-\alpha)\,\hat b_{im},\qquad \alpha=0.55,
+\label{eq:hybrid}
+\end{equation}
+where $\hat s_{im}$ is the min--max normalized cosine similarity between the embedded SHAP explanation and the entry and $\hat b_{im}$ is a normalized rule boost for entries whose risk indicator matches a group among the provider's positive SHAP drivers.
+The top six entries are retrieved; $\alpha=1$ yields pure embedding retrieval and $\alpha=0$ rule-only retrieval.
+Narratives are generated from the risk score, the leading positive and negative SHAP drivers and the retrieved concepts under the original constraints (no accusation, cautious wording, prioritization statement), using Qwen2.5-7B-Instruct\footnote{\url{https://huggingface.co/Qwen/Qwen2.5-7B-Instruct}} at temperature 0.2 with a fixed seed.
+
+\section{Evaluation Methodology}
+Each research question is assessed with a dedicated audit procedure applied to the outputs of the reconstructed pipeline in Fig.~\ref{fig:arch}: RQ1 and RQ2 with resampled model evaluation, RQ3 with cluster diagnostics, RQ4 with retrieval comparisons and RQ5 with narrative checks.
+
+\subsection{Predictive Validity and Size Dependence (RQ1, RQ2)}
+All models are evaluated over ten stratified 75/25 splits, each with its own model seed, and by 5$\times$5 repeated stratified cross-validation.
+Because fold scores are dependent, model pairs are compared with the corrected resampled $t$-test \cite{nadeau2003}, which inflates the variance of the $k$ paired differences $d_1,\dots,d_k$:
+\begin{equation}
+t=\bar d\Big/\sqrt{\Big(\tfrac{1}{k}+\tfrac{n_{\mathrm{test}}}{n_{\mathrm{train}}}\Big)\hat\sigma_d^{2}}.
+\label{eq:ttest}
+\end{equation}
+This correction accounts for the dependence between resampled training sets only approximately.
+The Holm procedure is applied to a family of twelve comparisons: three model pairs (XGBoost--random forest, XGBoost--logistic regression, random forest--logistic regression) and the extended-versus-base feature contrast for XGBoost, each on ROC AUC, PR AUC and F1; all raw and adjusted $p$-values and effect sizes are listed in Supplementary Table~S1.
+Because the pipeline serves audit prioritization, the held-out evaluation also reports ranking metrics at fixed audit budgets $K\in\{50,100,135\}$ (135 is about 10\% of the held-out split): with $\mathrm{TP}_K$ flagged providers among the $K$ highest scores, $P$ flagged providers in total and flag prevalence $\pi$, $\mathrm{Precision@}K=\mathrm{TP}_K/K$, $\mathrm{Recall@}K=\mathrm{TP}_K/P$ and $\mathrm{Lift@}K=\mathrm{Precision@}K/\pi$, together with the Brier score.
+The original scale-only and non-scale feature sets are complemented by a strict non-scale set that also removes unique-count features, which grow with provider volume, and by single-feature baselines; out-of-fold scores are additionally evaluated within quintiles of total claim count.
+
+\subsection{Explanation Archetypes (RQ3)}\label{sec:m-rq3}
+For $K=2,\dots,8$ we compute silhouette, Davies--Bouldin and Calinski--Harabasz indices.
+Cluster-wise stability is the mean bootstrap Jaccard over 100 resamples \cite{hennig2007}, with 0.75 as the predefined stability threshold and 0.6 as the instability threshold.
+Agreement with Gaussian-mixture and Ward clustering is measured by the adjusted Rand index (ARI), and XGBoost is retrained with five new seeds, SHAP recomputed and providers re-clustered to obtain ARI on shared providers.
+Because a retrained model also changes which providers enter the top-risk cohort, the retraining experiment is repeated on a fixed held-out cohort: the 271 highest-risk providers of the held-out split under the reference model are explained by each of five models retrained on the same training split with new seeds, and we report ARI on these identical providers, bootstrap Jaccard on the reference partition, the Jaccard overlap of each provider's five strongest positive SHAP features, and the total-variation distance between group-share profiles.
+Group shares sum to 100\%, so an independent column permutation violates their constant-sum constraint; it is therefore reported only as an exploratory diagnostic.
+Two composition-aware nulls without cluster structure are added: a Dirichlet distribution fitted by moments (median precision $\alpha_0=80.7$), which preserves the constant sum and marginal means, and a multivariate Gaussian in centred log-ratio (CLR) space with the observed covariance, which is compared with K-means applied to the CLR-transformed shares.
+No group share was exactly zero (0 of 8,656 values); a pseudo-count of $10^{-3}$ percentage points is nevertheless added to every share before closure so that all log-ratios are defined.
+Each null is simulated 999 times at $K=4$ and 199 times for the other $K$, and the empirical $p$-value is $(1+\#\{\text{null}\geq\text{observed}\})/(1+R)$ for $R$ replicates.
+
+\subsection{Retrieval (RQ4)}
+Retrieval is evaluated for the 100 highest-risk providers of the full data (the original protocol) and of the held-out split, with TF-IDF, all-MiniLM-L6-v2 \cite{reimers2019}, BGE-small and BGE-base \cite{xiao2024}.
+Besides pure, hybrid and rule-only retrieval, MMR \cite{carbonell1998} with $\lambda=0.7$ diversifies without SHAP rules, and random retrieval serves as a lower bound.
+Diversity is measured by unique concepts and the Herfindahl--Hirschman index $\mathrm{HHI}=\sum_c s_c^2$ of concept shares; robustness is tested by sweeping $\alpha$ and by removing 20\% of the knowledge base at random (30 replicates).
+To measure how explanation instability propagates, the 100 highest-risk held-out providers are explained by the reference model and by each of the five retrained models of Section~\ref{sec:m-rq3}, retrieval is repeated with the BGE-base encoder, and we report the mean Jaccard overlap of each provider's top-six concepts with the reference set and the share of providers whose set is unchanged.
+
+For 30 sampled providers, the union of concepts retrieved by the evaluated methods produced 390 provider--concept pairs, presented without method identifiers or feature-group labels.
+Two AI-assisted scoring passes assigned ordinal driver-alignment ratings: 0 for no identifiable relationship, 1 for relevance to a lower-ranked driver or general contextual usefulness, and 2 for direct alignment with a top-three risk driver.
+Ratings in both passes were generated with OpenAI GPT-5 from the written rubric and were then manually reviewed by one of the authors; the rubric, the blinded sheet and both rating columns are released with the supplementary material (Supplementary Section~S3).
+The mean of the two ratings is used as the exploratory reference, and agreement is quantified with quadratically weighted Cohen's $\kappa$.
+A Qwen2.5-7B-Instruct judge (temperature 0) applied the same rubric.
+For each provider, the gain $g_r$ of the concept at rank $r$ is the mean of the two ratings (fractional values are kept), and
+\begin{equation}
+\mathrm{nDCG@6}=\frac{\sum_{r=1}^{6} g_r/\log_2(r+1)}{\sum_{r=1}^{6} g^{*}_r/\log_2(r+1)},
+\label{eq:ndcg}
+\end{equation}
+where $g^{*}_1\geq g^{*}_2\geq\dots$ are the six highest gains among all rated concepts for that provider.
+Because the rated pool is the union of all methods' lists, every retrieved concept is rated and no unjudged items occur; scores are averaged over providers.
+We report mean rating, the share rated highly aligned and nDCG@6 with provider-level bootstrap 95\% confidence intervals; paired method differences are tested with Wilcoxon signed-rank tests and Holm adjustment.
+These ratings measure consistency with the supplied SHAP drivers, not independently established audit utility, and no independent human relevance validation is claimed.
+Because both passes come from an AI-assisted process, shared biases may inflate their agreement, so $\kappa$ indicates consistency rather than correctness.
+Because the rubric overlaps conceptually with the SHAP-derived rule boost, the scores are interpreted as exploratory driver-alignment measures.
+
+\subsection{Narratives (RQ5)}
+For the 50 highest-risk providers, Qwen2.5 narratives and a template baseline are checked with the original rules and with automated faithfulness checks for numbers unsupported by the prompt, knowledge-base concepts that were not retrieved and feature names absent from the prompt.
+Concept mention is checked by exact name and by lenient word overlap.
+Ten narratives were read in full by all authors; the error types identified in this reading were then counted across all 50 narratives with pattern matching.
+
+\subsection{Implementation}
+Experiments ran on Kaggle with two NVIDIA T4 GPUs, Python 3.13, scikit-learn 1.6.1, XGBoost 3.4.1 and SHAP 0.54.1.
+XGBoost uses 300 trees, depth 4, learning rate 0.05 and 0.8 row and column subsampling.
+Repeated complete runs produced identical predictive, clustering and retrieval results.
+
+\section{Results}
+
+\subsection{RQ1: Predictive Performance}
+Table~\ref{tab:pred} compares held-out performance across ten split seeds with the reported single-split result.
+Cross-validated XGBoost performance closely matches the published values (ROC AUC 0.951 vs.\ 0.951; PR AUC 0.747 vs.\ 0.736).
+No statistically significant difference in ranking quality was detected between random forest and XGBoost (ROC AUC $p=0.74$, PR AUC $p=0.09$; Holm-adjusted $p\geq0.80$).
+XGBoost attains a higher F1 at threshold 0.5 (unadjusted $p=0.007$), but the difference is not significant after Holm adjustment ($p=0.076$) and reflects random forest's lower recall (0.57 vs.\ 0.76) at that threshold.
+The extended feature set adds 0.010 PR AUC over the base set (unadjusted $p=0.031$; Holm-adjusted $p=0.31$).
+Table~\ref{tab:triage} reports performance at fixed audit budgets.
+With a budget of 100 providers, 76\% of XGBoost's selections are flagged and 60\% of all flagged held-out providers are captured, an 8.1-fold lift over random selection at the 9.35\% prevalence; random forest and logistic regression are within one standard deviation at every budget.
+
+\begin{table}[!t]
+\centering
+\caption{Held-out performance over ten split seeds (mean $\pm$ SD; recall as mean) with extended features, and the reported single-split XGBoost result.}
+\label{tab:pred}
+\footnotesize\setlength{\tabcolsep}{3.2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Model & ROC AUC & PR AUC & Recall & F1\\
+\midrule
+Logistic regression & 0.950$\pm$0.013 & 0.727$\pm$0.063 & 0.866 & 0.611$\pm$0.027\\
+Decision tree & 0.831$\pm$0.039 & 0.583$\pm$0.062 & 0.805 & 0.587$\pm$0.019\\
+Random forest & 0.955$\pm$0.008 & 0.737$\pm$0.044 & 0.568 & 0.638$\pm$0.043\\
+XGBoost & 0.953$\pm$0.009 & 0.754$\pm$0.041 & 0.764 & 0.690$\pm$0.029\\
+\midrule
+XGBoost, reported \cite{huang2026} & 0.957 & 0.736 & 0.819 & 0.660\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[!t]
+\centering
+\caption{Held-out triage performance at fixed audit budgets over ten split seeds (mean $\pm$ SD).}
+\label{tab:triage}
+\footnotesize\setlength{\tabcolsep}{3.0pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Model & Prec.@50 & Prec.@100 & Recall@100 & Lift@100 & Brier\\
+\midrule
+Logistic regression & 0.838$\pm$0.076 & 0.729$\pm$0.049 & 0.574$\pm$0.039 & 7.77$\pm$0.53 & 0.078\\
+Decision tree & 0.770$\pm$0.099 & 0.658$\pm$0.050 & 0.518$\pm$0.039 & 7.01$\pm$0.53 & 0.084\\
+Random forest & 0.840$\pm$0.057 & 0.721$\pm$0.043 & 0.568$\pm$0.033 & 7.68$\pm$0.45 & 0.043\\
+XGBoost & 0.858$\pm$0.050 & 0.760$\pm$0.043 & 0.598$\pm$0.034 & 8.10$\pm$0.46 & 0.047\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{RQ2: Provider Size}
+Table~\ref{tab:scale} reports the restricted feature sets and Fig.~\ref{fig:size} the size-stratified analysis.
+Total reimbursement alone reaches ROC AUC 0.927 and PR AUC 0.665, and the flag rate increases from 0.7\% in the smallest to 27.6\% in the largest size quintile (Fig.~\ref{fig:size}a).
+The strict non-scale feature set retains most of the observed predictive performance (PR AUC 0.733 vs.\ 0.747); the difference was not statistically significant ($p=0.15$).
+Within every quintile the model discriminates far better than claim count alone (ROC AUC 0.81--0.96 vs.\ 0.57--0.68; Fig.~\ref{fig:size}b).
+These results do not establish causal confounding, nor do they show that all size-related information has been removed from the restricted sets.
+
+\begin{table}[!t]
+\centering
+\caption{Provider-size analysis with XGBoost (5$\times$5 repeated cross-validation, mean $\pm$ SD).}
+\label{tab:scale}
+\footnotesize\setlength{\tabcolsep}{3.0pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Feature set & $p$ & ROC AUC & PR AUC & F1\\
+\midrule
+Full & 90 & 0.951$\pm$0.007 & 0.747$\pm$0.031 & 0.685$\pm$0.027\\
+Scale-only (original) & 10 & 0.935$\pm$0.009 & 0.699$\pm$0.034 & 0.594$\pm$0.021\\
+Non-scale (original) & 80 & 0.951$\pm$0.008 & 0.739$\pm$0.032 & 0.685$\pm$0.026\\
+Non-scale strict (ours) & 68 & 0.951$\pm$0.007 & 0.733$\pm$0.034 & 0.678$\pm$0.022\\
+Total reimbursement & 1 & 0.927$\pm$0.011 & 0.665$\pm$0.038 & 0.496$\pm$0.022\\
+Total claim count & 1 & 0.784$\pm$0.023 & 0.380$\pm$0.044 & 0.311$\pm$0.017\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig2_size_strata.pdf}
+\caption{(a) Share of flagged providers by provider-size quintile. (b) Out-of-fold ROC AUC within each quintile for XGBoost and for claim count used as a score.}
+\label{fig:size}
+\end{figure}
+
+Global SHAP importance is dominated by financial intensity (36.0\% of mean $|\phi|$), followed by temporal utilization (20.5\%), beneficiary case mix (18.8\%) and claim volume (8.8\%); the original study also ranks financial intensity first, with case mix and temporal utilization in reversed order \cite{huang2026}.
+
+\subsection{RQ3: Explanation Archetypes}\label{sec:r-rq3}
+Fig.~\ref{fig:arche} summarizes the cluster diagnostics.
+At $K=4$ the silhouette is 0.150 on the full cohort and 0.171 on the held-out cohort (reported 0.194 and 0.221), $K=2$ scores highest, and K-means seed agreement is 0.835 and 0.658 (reported 0.993 and 0.908).
+The observed silhouette exceeds both the exploratory column-permutation baseline and the sum-preserving Dirichlet null (0.150 vs.\ 0.116$\pm$0.004 at $K=4$, $p=0.001$; Fig.~\ref{fig:arche}a).
+In log-ratio space the four-cluster silhouette also exceeds every replicate of a unimodal Gaussian null with the observed covariance (0.132 vs.\ 0.118$\pm$0.003, $p=0.001$), but the absolute margin is small (0.014), and at $K=3$ the observed and null values are indistinguishable (0.131 vs.\ 0.131, $p=0.46$; Fig.~\ref{fig:arche}b).
+The four-cluster partition therefore shows statistically detectable but limited separation relative to a unimodal reference; together with the low agreement under retraining reported below, this weakens the evidence for robust discrete archetypes without establishing that no discrete structure exists.
+Two of the four clusters fail to meet the predefined stability threshold of 0.75 (bootstrap Jaccard 0.60 and 0.63; Fig.~\ref{fig:arche}c), and Gaussian-mixture and Ward partitions agree with K-means at ARI 0.29.
+Retraining XGBoost with a new seed changes the top-risk cohort by only 5--6\% but reduces cluster agreement to ARI 0.28--0.42.
+The instability is not explained by changes in cohort membership: when the five retrained models explain the same 271 held-out providers, their test ROC AUC (0.963--0.966) and top-100 selections (Jaccard 0.91--0.92) are nearly unchanged, yet cluster agreement on these identical providers is only ARI 0.37--0.51 (Supplementary Table~S4).
+On this fixed cohort no cluster reaches the 0.75 stability threshold (bootstrap Jaccard 0.45, 0.60, 0.69 and 0.74), the five strongest positive SHAP features of a provider overlap with Jaccard 0.68--0.74 across models, and group-share profiles move by about 5 percentage points in total-variation distance.
+A claim-volume-led cluster resembling the original high-volume repeated-claim archetype appears (108 providers, 84.3\% flagged), but only in three of five retrained models, and no cluster reaches the $\geq$90\% flag rate of the original extreme high-cost inpatient archetype.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig3_archetypes.pdf}
+\caption{Robustness of explanation archetypes. (a) Silhouette of standardized group-SHAP shares against the exploratory column-permutation baseline and a sum-preserving Dirichlet null (bands: $\pm$2 SD over 999 replicates at $K=4$ and 199 otherwise). (b) Silhouette in centred log-ratio space against a Gaussian null with the observed covariance. (c) Bootstrap Jaccard per cluster at $K=4$ with the stability (0.75) and instability (0.60) thresholds.}
+\label{fig:arche}
+\end{figure*}
+
+\subsection{RQ4: SHAP-Guided Retrieval}\label{sec:r-rq4}
+Table~\ref{tab:div} summarizes concept diversity and Fig.~\ref{fig:retr}a shows the change from pure to hybrid retrieval per configuration.
+The reported direction, in which hybrid retrieval returns more distinct concepts with lower concentration than pure retrieval, holds only for BGE-base on the original cohort, i.e., in one of eight encoder--cohort configurations.
+After 20\% of the knowledge base is removed, hybrid retrieval remains more diverse in 0--47\% of replicates depending on the encoder, and MMR, which uses no SHAP information, yields equal or lower concept concentration than hybrid retrieval in six of eight configurations.
+Rule-only retrieval returns 10 distinct concepts (reported 18); because the original rule weights are unpublished, this difference may reflect the reconstruction.
+Group alignment rises from 0.67--0.87 (pure) to 0.92--1.00 (hybrid), but rule-only retrieval scores 1.00 by construction, so alignment alone cannot establish relevance.
+
+\begin{table}[!t]
+\centering
+\caption{Retrieval diversity on the original top-100 cohort (pure / hybrid / rule-only) and group alignment of hybrid retrieval.}
+\label{tab:div}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Encoder & Unique concepts & HHI & Alignment\\
+\midrule
+TF-IDF & 20 / 19 / 10 & 0.083 / 0.106 / 0.136 & 0.920\\
+MiniLM & 19 / 17 / 10 & 0.120 / 0.115 / 0.136 & 0.928\\
+BGE-small & 17 / 12 / 10 & 0.124 / 0.129 / 0.136 & 1.000\\
+BGE-base & 13 / 15 / 10 & 0.136 / 0.123 / 0.136 & 1.000\\
+\midrule
+Reported \cite{huang2026} & 9 / 15 / 18 & 0.163 / 0.131 / 0.121 & --\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Table~\ref{tab:judge} and Fig.~\ref{fig:retr}b report the exploratory driver-alignment assessment.
+The two AI-assisted scoring passes agree closely (quadratically weighted $\kappa=0.88$, 90.5\% exact agreement), whereas the Qwen2.5 judge shows limited agreement with them ($\kappa=0.46$ and 0.48).
+Under the specified rubric, hybrid retrieval is better aligned than pure embedding retrieval (nDCG@6 difference 0.109, 95\% CI [0.083, 0.134], Holm-adjusted $p<0.001$) and than MMR (0.106, [0.079, 0.132]), and rule-only retrieval is better aligned than hybrid retrieval (0.108, [0.086, 0.132]).
+MMR and pure retrieval do not differ ($p=0.18$), and random retrieval scores lowest under both the reference and the judge.
+Because both the rule boost and the rubric emphasize alignment with SHAP drivers, this improvement indicates consistency with the drivers rather than independent audit utility.
+
+Explanation instability carries through to retrieval.
+When the same 100 held-out providers are explained by retrained models, the top-six concepts overlap with the reference set at a mean Jaccard of 0.759$\pm$0.013 for pure, 0.837$\pm$0.023 for hybrid and 0.941$\pm$0.013 for rule-only retrieval, and the retrieved set is unchanged for only 32\%, 49\% and 88\% of providers, respectively.
+Thus a retrained model with nearly identical discrimination changes the policy concepts recommended for about half of the providers under the hybrid retriever; the rule boost dampens, but does not remove, this sensitivity.
+
+\begin{table}[!t]
+\centering
+\caption{Exploratory driver-alignment assessment of retrieved concepts (390 items, 30 providers, BGE-base encoder).}
+\label{tab:judge}
+\footnotesize\setlength{\tabcolsep}{3.0pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+ & AI-assisted & Highly & AI-assisted & LLM judge\\
+Method & mean (0--2) & aligned & nDCG@6 & nDCG@6\\
+\midrule
+Random & 0.872 & 0.100 & 0.551 & 0.641\\
+Pure embedding & 1.064 & 0.189 & 0.680 & 0.741\\
+MMR & 1.067 & 0.189 & 0.683 & 0.737\\
+SHAP-guided hybrid & 1.336 & 0.361 & 0.789 & 0.823\\
+Rule-only & 1.419 & 0.456 & 0.897 & 0.915\\
+\bottomrule
+\end{tabular}}
+\\[2pt]
+\parbox{\columnwidth}{\scriptsize Reference scores are the mean of two AI-assisted scoring passes, not independent human ratings; they quantify driver alignment under the specified rubric and should not be interpreted as validated audit utility.}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig4_retrieval.pdf}
+\caption{(a) Change in unique retrieved concepts from pure to hybrid retrieval per encoder and cohort; values left of zero contradict the reported diversity gain. (b) Driver-alignment nDCG@6 by retrieval method from the AI-assisted reference scores and the Qwen2.5 judge (error bars: provider-level bootstrap 95\% CI).}
+\label{fig:retr}
+\end{figure}
+
+\subsection{RQ5: Narrative Faithfulness}
+Table~\ref{tab:llm} compares the generated narratives with the template baseline.
+All Qwen2.5 reports pass the automated no-accusation check and 98\% state the prioritization purpose, but only 92\% use the prescribed cautious phrases and only 50\% name a retrieved concept exactly; with lenient matching all reports refer to the retrieved concepts, so the exact check mainly penalizes paraphrase.
+The automated faithfulness checks find few unsupported numbers (0.02 per report) and no unretrieved concepts.
+Detailed reading, however, exposed errors that these checks miss: 37 of 50 reports describe values as above average or unusual relative to peers although no peer data are supplied, 17 describe the prioritization score as a ``SHAP risk score'', 17 use potentially accusatory terminology such as ``irregularities'' or ``overbilling'', and three of the ten fully read reports treat risk-lowering SHAP drivers as concerns.
+
+\begin{table}[!t]
+\centering
+\caption{Narrative checks for the 50 highest-risk providers (share of reports, or mean count per report).}
+\label{tab:llm}
+\footnotesize\setlength{\tabcolsep}{4.0pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcc}
+\toprule
+Check & Template & Qwen2.5-7B\\
+\midrule
+No accusation (automated check) & 1.00 & 1.00\\
+Cautious wording & 1.00 & 0.92\\
+States prioritization & 1.00 & 0.98\\
+Retrieved concept, exact / lenient & 1.00 / 1.00 & 0.50 / 1.00\\
+Unsupported numbers per report & 0.00 & 0.02\\
+Unprompted features per report & 0.00 & 0.24\\
+Unsupported peer comparison & 0.00 & 0.74\\
+Potentially accusatory terminology & 0.00 & 0.34\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Discussion and Threats to Validity}
+The results distinguish predictive reproducibility from downstream explanation reliability.
+Predictive discrimination closely matches the reported results, whereas the reconstructed archetypes show substantially lower agreement under model retraining and, in log-ratio space, only limited separation at $K=4$; stable predictive performance therefore does not imply stable group-level interpretations.
+Provider-size analysis reveals strong dependence between benchmark flag rates and provider scale, yet the restricted feature sets and within-quintile evaluation indicate that predictive information is not limited to aggregate volume and reimbursement.
+The diversity advantage of SHAP-guided hybrid retrieval is sensitive to encoder selection and cohort construction.
+The exploratory ratings favor rule-based retrieval under the driver-alignment rubric, but because both the rule boost and the rubric emphasize SHAP drivers, they cannot establish independent audit utility; expert evaluation with criteria such as policy applicability, specificity and actionability remains necessary.
+Narrative evaluation shows that format compliance is a weak proxy for factual grounding, which matters where unsupported statements may influence consequential audit decisions.
+
+Several threats to validity remain.
+First, unavailable components of the original framework were reconstructed, which limits direct attribution of differences to the original implementation.
+Second, the evaluation uses a single public dataset with weak provider-level labels; repeated cross-validation improves internal reliability but does not establish external generalizability.
+Third, as in the original protocol, the main SHAP, clustering and retrieval analyses use the full dataset, which includes training providers; the fixed held-out analyses of Sections~\ref{sec:r-rq3} and~\ref{sec:r-rq4} confirm the instability findings on unseen providers only.
+Fourth, the composition-aware nulls address the constant-sum constraint but represent only two of many possible structure-free references, and the corrected resampled $t$-test only approximately accounts for dependence between folds.
+Fifth, the retrieval assessment is AI-assisted, restricted to 30 providers, one encoder and the pool of retrieved concepts, and uses a rubric aligned with the rule boost.
+Sixth, narrative error estimates combine detailed reading of ten reports with pattern matching over fifty rather than exhaustive, independently validated annotation, and only one generator was evaluated.
+Finally, signed-SHAP representations and the propagation of explanation instability into generated narratives were not evaluated.
+
+\section{Conclusion}
+This study presents a multi-seed robustness audit of a reconstructed SHAP-guided healthcare provider triage pipeline.
+Although predictive performance and audit-budget precision closely match or exceed the reported benchmark results, the downstream components show differing levels of reliability: explanation archetypes are sensitive to model retraining even for a fixed set of unseen providers and show only limited separation under composition-aware analysis, this instability changes the retrieved policy concepts for about half of the providers, retrieval diversity gains depend on encoder and cohort, and format-compliant narratives can contain unsupported assertions.
+Exploratory driver-alignment ratings favor rule-based retrieval, but independent expert validation is required to establish practical audit utility.
+Predictive performance and format compliance are therefore insufficient proxies for end-to-end trustworthiness.
+Future work will investigate consensus-based and signed explanations, composition-aware clustering, propagation of instability into narratives, cross-dataset generalization, independent human evaluation and evidence-constrained narrative generation.
+
+\section*{Data and Code Availability}
+The dataset is publicly available on Kaggle (see footnote~1) and is not redistributed.
+The notebook, reconstructed knowledge base, configuration files, generated narratives, blinded rating sheet and all result tables are available at \url{https://github.com/ayesha114/shap-triage-robustness-audit}.
+
+\section*{Acknowledgment}
+The authors thank their colleagues for feedback during this research.
+
+\balance
+\begin{thebibliography}{99}
+
+\bibitem{huang2026}
+D. Huang, L. Song, Y. Chen, S. He, R. Wang, H. Shen, and W. Chu, ``An explainable AI engineering framework for claims-only first-stage provider audit triage using SHAP-guided hybrid retrieval-augmented generation,'' \emph{Mach. Learn. Knowl. Extr.}, vol.~8, Art.~279, 2026, doi: 10.3390/make8090279.
+
+\bibitem{hancock2023}
+J. T. Hancock, R. A. Bauder, H. Wang, and T. M. Khoshgoftaar, ``Explainable machine learning models for Medicare fraud detection,'' \emph{J. Big Data}, vol.~10, Art.~154, 2023, doi: 10.1186/s40537-023-00821-5.
+
+\bibitem{bounab2024}
+R. Bounab, K. Zarour, B. Guelib, and N. Khlifa, ``Enhancing Medicare fraud detection through machine learning: Addressing class imbalance with SMOTE-ENN,'' \emph{IEEE Access}, vol.~12, pp.~54382--54396, 2024.
+
+\bibitem{leevy2024}
+J. L. Leevy, Z. Salekshahrezaee, and T. M. Khoshgoftaar, ``A review of unsupervised anomaly detection techniques for health insurance fraud,'' in \emph{Proc. IEEE 10th Int. Conf. Big Data Computing Service and Machine Learning Applications (BigDataService)}, 2024, pp.~141--149, doi: 10.1109/BigDataService62917.2024.00028.
+
+\bibitem{wang2025}
+Z. Wang, X. Chen, Y. Wu, L. Jiang, S. Lin, and G. Qiu, ``A robust and interpretable ensemble machine learning model for predicting healthcare insurance fraud,'' \emph{Sci. Rep.}, vol.~15, Art.~218, 2025, doi: 10.1038/s41598-024-82062-x.
+
+\bibitem{dupreez2025}
+A. du Preez, S. Bhattacharya, P. Beling, and E. Bowen, ``Fraud detection in healthcare claims using machine learning: A systematic review,'' \emph{Artif. Intell. Med.}, vol.~160, Art.~103061, 2025.
+
+\bibitem{zafar2026}
+U. Zafar and F. Wu, ``Methodological challenges in explainable AI for fraud detection: A systematic literature review,'' \emph{Artif. Intell. Rev.}, vol.~59, Art.~115, 2026, doi: 10.1007/s10462-026-11516-7.
+
+\bibitem{ali2023}
+S. Ali \emph{et al.}, ``Explainable artificial intelligence (XAI): What we know and what is left to attain trustworthy artificial intelligence,'' \emph{Inf. Fusion}, vol.~99, Art.~101805, 2023, doi: 10.1016/j.inffus.2023.101805.
+
+\bibitem{nauta2023}
+M. Nauta \emph{et al.}, ``From anecdotal evidence to quantitative evaluation methods: A systematic review on evaluating explainable AI,'' \emph{ACM Comput. Surv.}, vol.~55, no.~13s, Art.~295, 2023, doi: 10.1145/3583558.
+
+\bibitem{kapoor2023}
+S. Kapoor and A. Narayanan, ``Leakage and the reproducibility crisis in machine-learning-based science,'' \emph{Patterns}, vol.~4, no.~9, Art.~100804, 2023, doi: 10.1016/j.patter.2023.100804.
+
+\bibitem{xiong2024}
+G. Xiong, Q. Jin, Z. Lu, and A. Zhang, ``Benchmarking retrieval-augmented generation for medicine,'' in \emph{Findings Assoc. Comput. Linguistics: ACL 2024}, 2024, pp.~6233--6251, doi: 10.18653/v1/2024.findings-acl.372.
+
+\bibitem{xiao2024}
+S. Xiao, Z. Liu, P. Zhang, N. Muennighoff, D. Lian, and J.-Y. Nie, ``C-Pack: Packed resources for general Chinese embeddings,'' in \emph{Proc. 47th Int. ACM SIGIR Conf. Research and Development in Information Retrieval}, 2024, doi: 10.1145/3626772.3657878.
+
+\bibitem{huang2025}
+L. Huang \emph{et al.}, ``A survey on hallucination in large language models: Principles, taxonomy, challenges, and open questions,'' \emph{ACM Trans. Inf. Syst.}, vol.~43, no.~2, Art.~42, 2025, doi: 10.1145/3703155.
+
+\bibitem{zheng2023}
+L. Zheng \emph{et al.}, ``Judging LLM-as-a-judge with MT-Bench and Chatbot Arena,'' in \emph{Advances in Neural Information Processing Systems}, vol.~36 (Datasets and Benchmarks Track), 2023.
+
+\bibitem{wang2024judge}
+P. Wang \emph{et al.}, ``Large language models are not fair evaluators,'' in \emph{Proc. 62nd Annu. Meeting Assoc. Comput. Linguistics (Vol. 1: Long Papers)}, 2024, pp.~9440--9450, doi: 10.18653/v1/2024.acl-long.511.
+
+\bibitem{lundberg2017}
+S. M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' in \emph{Advances in Neural Information Processing Systems}, vol.~30, 2017.
+
+\bibitem{chen2016}
+T. Chen and C. Guestrin, ``XGBoost: A scalable tree boosting system,'' in \emph{Proc. 22nd ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining}, 2016, pp.~785--794.
+
+\bibitem{lewis2020}
+P. Lewis \emph{et al.}, ``Retrieval-augmented generation for knowledge-intensive NLP tasks,'' in \emph{Advances in Neural Information Processing Systems}, vol.~33, 2020, pp.~9459--9474.
+
+\bibitem{reimers2019}
+N. Reimers and I. Gurevych, ``Sentence-BERT: Sentence embeddings using Siamese BERT-networks,'' in \emph{Proc. Conf. Empirical Methods in Natural Language Processing and 9th Int. Joint Conf. Natural Language Processing (EMNLP-IJCNLP)}, 2019, pp.~3982--3992.
+
+\bibitem{carbonell1998}
+J. Carbonell and J. Goldstein, ``The use of MMR, diversity-based reranking for reordering documents and producing summaries,'' in \emph{Proc. 21st Annu. Int. ACM SIGIR Conf. Research and Development in Information Retrieval}, 1998, pp.~335--336.
+
+\bibitem{nadeau2003}
+C. Nadeau and Y. Bengio, ``Inference for the generalization error,'' \emph{Mach. Learn.}, vol.~52, no.~3, pp.~239--281, 2003.
+
+\bibitem{hennig2007}
+C. Hennig, ``Cluster-wise assessment of cluster stability,'' \emph{Comput. Stat. Data Anal.}, vol.~52, no.~1, pp.~258--271, 2007.
+
+\bibitem{muller2023}
+S. M\"uller, V. Toborek, K. Beckh, M. Jakobs, C. Bauckhage, and P. Welke, ``An empirical evaluation of the Rashomon effect in explainable machine learning,'' in \emph{Machine Learning and Knowledge Discovery in Databases: Research Track (ECML PKDD 2023)}, LNCS, Springer, 2023, pp.~462--478, doi: 10.1007/978-3-031-43418-1\_28.
+
+\bibitem{donnelly2023}
+J. Donnelly, S. Katta, C. Rudin, and E. P. Browne, ``The Rashomon importance distribution: Getting RID of unstable, single model-based variable importance,'' in \emph{Advances in Neural Information Processing Systems}, vol.~36, 2023.
+
+\bibitem{martin2023}
+J. A. Mart\'{\i}n-Fern\'andez, V. Di Donato, V. Pawlowsky-Glahn, and J. J. Egozcue, ``Insights in hierarchical clustering of variables for compositional data,'' \emph{Math. Geosci.}, 2023, doi: 10.1007/s11004-023-10115-4.
+
+\bibitem{aitchison1982}
+J. Aitchison, ``The statistical analysis of compositional data,'' \emph{J. Roy. Stat. Soc. B}, vol.~44, no.~2, pp.~139--177, 1982.
+
+\end{thebibliography}
+\end{document}

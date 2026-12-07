@@ -1,0 +1,6 @@
+,mean_relevance,highly_relevant,p_at_6,nDCG_at_6
+random,0.872,0.1,0.7,0.551
+pure,1.064,0.189,0.861,0.68
+mmr,1.067,0.189,0.867,0.683
+hybrid,1.336,0.361,0.95,0.789
+rule_only,1.419,0.456,0.956,0.897

@@ -1,0 +1,171 @@
+,report
+PRV52985,"1) Audit narrative
+Provider PRV52985 received a high prioritization score (0.999). The score is associated with Total Reimbursement, Max Claims per Beneficiary, Total Claim Count, Max AdmDuration, which may indicate elevated activity in: Claim volume and repetition, Temporal utilization, Coding complexity, Financial intensity. These drivers could warrant review but are not evidence of misconduct.
+
+2) Policy-grounded interpretation
+The model drivers align with the following review concepts: Claim volume outlier review; Excessive reimbursement intensity; Claims per beneficiary frequency review; High value reimbursement review; Duplicate claim review; Deductible and cost sharing review. Beneficiary case-mix variables are treated as context, and the overall pattern requires further review against peers.
+
+3) Provider-specific audit checklist
+- Compare claim volume to capacity and peer distribution.
+- Compare reimbursement per beneficiary against peer group.
+- Review frequency distribution by beneficiary.
+- Pull top-value claims and verify supporting documentation.
+- Run duplicate-detection across beneficiary, date and codes.
+- Check deductible collection and cost-sharing consistency.
+- Compare against size- and specialty-matched peers before escalation
+
+4) Caution
+This output supports audit prioritization rather than automatic fraud determination; final judgment rests with qualified human auditors."
+PRV56560,"1) Audit narrative
+Provider PRV56560 received a high prioritization score (0.999). The score is associated with Total Reimbursement, Unique AdmitDiag, Max AdmDuration, Total Claim Count, which may indicate elevated activity in: Claim volume and repetition, Temporal utilization, Coding complexity, Financial intensity. These drivers could warrant review but are not evidence of misconduct.
+
+2) Policy-grounded interpretation
+The model drivers align with the following review concepts: Excessive reimbursement intensity; High value reimbursement review; Operating physician concentration review; Claim volume outlier review; Deductible and cost sharing review; Physician involvement pattern. Beneficiary case-mix variables are treated as context, and the overall pattern requires further review against peers.
+
+3) Provider-specific audit checklist
+- Compare reimbursement per beneficiary against peer group.
+- Pull top-value claims and verify supporting documentation.
+- Examine operating physician concentration.
+- Compare claim volume to capacity and peer distribution.
+- Check deductible collection and cost-sharing consistency.
+- Review physician participation per claim.
+- Compare against size- and specialty-matched peers before escalation
+
+4) Caution
+This output supports audit prioritization rather than automatic fraud determination; final judgment rests with qualified human auditors."
+PRV54350,"1) Audit narrative
+Provider PRV54350 received a high prioritization score (0.999). The score is associated with Total Reimbursement, Max Claims per Beneficiary, Total Claim Count, Unique AdmitDiag, which may indicate elevated activity in: Claim volume and repetition, Temporal utilization, Coding complexity, Financial intensity. These drivers could warrant review but are not evidence of misconduct.
+
+2) Policy-grounded interpretation
+The model drivers align with the following review concepts: Claim volume outlier review; Excessive reimbursement intensity; Claims per beneficiary frequency review; High value reimbursement review; Duplicate claim review; Repeated services review. Beneficiary case-mix variables are treated as context, and the overall pattern requires further review against peers.
+
+3) Provider-specific audit checklist
+- Compare claim volume to capacity and peer distribution.
+- Compare reimbursement per beneficiary against peer group.
+- Review frequency distribution by beneficiary.
+- Pull top-value claims and verify supporting documentation.
+- Run duplicate-detection across beneficiary, date and codes.
+- Examine repeated service patterns per beneficiary.
+- Compare against size- and specialty-matched peers before escalation
+
+4) Caution
+This output supports audit prioritization rather than automatic fraud determination; final judgment rests with qualified human auditors."
+PRV55462,"1) Audit narrative
+Provider PRV55462 received a high prioritization score (0.999). The score is associated with Total Reimbursement, Total Claim Count, Max AdmDuration, Unique AdmitDiag, which may indicate elevated activity in: Claim volume and repetition, Temporal utilization, Coding complexity, Financial intensity. These drivers could warrant review but are not evidence of misconduct.
+
+2) Policy-grounded interpretation
+The model drivers align with the following review concepts: Excessive reimbursement intensity; Claim volume outlier review; High value reimbursement review; Deductible and cost sharing review; Diagnosis code intensity review; Inpatient utilization anomaly. Beneficiary case-mix variables are treated as context, and the overall pattern requires further review against peers.
+
+3) Provider-specific audit checklist
+- Compare reimbursement per beneficiary against peer group.
+- Compare claim volume to capacity and peer distribution.
+- Pull top-value claims and verify supporting documentation.
+- Check deductible collection and cost-sharing consistency.
+- Review distribution of diagnosis codes per claim.
+- Check inpatient vs outpatient mix against peers.
+- Compare against size- and specialty-matched peers before escalation
+
+4) Caution
+This output supports audit prioritization rather than automatic fraud determination; final judgment rests with qualified human auditors."
+PRV51578,"1) Audit narrative
+Provider PRV51578 received a high prioritization score (0.999). The score is associated with Total Reimbursement, Unique AdmitDiag, Total Claim Count, Max AdmDuration, which may indicate elevated activity in: Physician structure, Claim volume and repetition, Temporal utilization, Coding complexity, Financial intensity. These drivers could warrant review but are not evidence of misconduct.
+
+2) Policy-grounded interpretation
+The model drivers align with the following review concepts: Excessive reimbursement intensity; Physician involvement pattern; High value reimbursement review; Claim volume outlier review; Deductible and cost sharing review; Physician diversity review. Beneficiary case-mix variables are treated as context, and the overall pattern requires further review against peers.
+
+3) Provider-specific audit checklist
+- Compare reimbursement per beneficiary against peer group.
+- Review physician participation per claim.
+- Pull top-value claims and verify supporting documentation.
+- Compare claim volume to capacity and peer distribution.
+- Check deductible collection and cost-sharing consistency.
+- Compare physician counts to claim volume.
+- Compare against size- and specialty-matched peers before escalation
+
+4) Caution
+This output supports audit prioritization rather than automatic fraud determination; final judgment rests with qualified human auditors."
+PRV54742,"1) Audit narrative
+Provider PRV54742 received a high prioritization score (0.999). The score is associated with Total Reimbursement, Total Claim Count, Max AdmDuration, Unique AdmitDiag, which may indicate elevated activity in: Claim volume and repetition, Temporal utilization, Coding complexity, Financial intensity. These drivers could warrant review but are not evidence of misconduct.
+
+2) Policy-grounded interpretation
+The model drivers align with the following review concepts: Claim volume outlier review; Excessive reimbursement intensity; High value reimbursement review; Claims per beneficiary frequency review; Duplicate claim review; Deductible and cost sharing review. Beneficiary case-mix variables are treated as context, and the overall pattern requires further review against peers.
+
+3) Provider-specific audit checklist
+- Compare claim volume to capacity and peer distribution.
+- Compare reimbursement per beneficiary against peer group.
+- Pull top-value claims and verify supporting documentation.
+- Review frequency distribution by beneficiary.
+- Run duplicate-detection across beneficiary, date and codes.
+- Check deductible collection and cost-sharing consistency.
+- Compare against size- and specialty-matched peers before escalation
+
+4) Caution
+This output supports audit prioritization rather than automatic fraud determination; final judgment rests with qualified human auditors."
+PRV51244,"1) Audit narrative
+Provider PRV51244 received a high prioritization score (0.999). The score is associated with Total Reimbursement, Unique AdmitDiag, Total Claim Count, Max AdmDuration, which may indicate elevated activity in: Claim volume and repetition, Temporal utilization, Coding complexity, Financial intensity. These drivers could warrant review but are not evidence of misconduct.
+
+2) Policy-grounded interpretation
+The model drivers align with the following review concepts: Claim volume outlier review; Excessive reimbursement intensity; High value reimbursement review; Repeated services review; Claims per beneficiary frequency review; Deductible and cost sharing review. Beneficiary case-mix variables are treated as context, and the overall pattern requires further review against peers.
+
+3) Provider-specific audit checklist
+- Compare claim volume to capacity and peer distribution.
+- Compare reimbursement per beneficiary against peer group.
+- Pull top-value claims and verify supporting documentation.
+- Examine repeated service patterns per beneficiary.
+- Review frequency distribution by beneficiary.
+- Check deductible collection and cost-sharing consistency.
+- Compare against size- and specialty-matched peers before escalation
+
+4) Caution
+This output supports audit prioritization rather than automatic fraud determination; final judgment rests with qualified human auditors."
+PRV54772,"1) Audit narrative
+Provider PRV54772 received a high prioritization score (0.998). The score is associated with Total Reimbursement, Total Claim Count, Unique AdmitDiag, Max AdmDuration, which may indicate elevated activity in: Claim volume and repetition, Temporal utilization, Coding complexity, Financial intensity. These drivers could warrant review but are not evidence of misconduct.
+
+2) Policy-grounded interpretation
+The model drivers align with the following review concepts: Claim volume outlier review; Excessive reimbursement intensity; High value reimbursement review; Claims per beneficiary frequency review; Deductible and cost sharing review; Duplicate claim review. Beneficiary case-mix variables are treated as context, and the overall pattern requires further review against peers.
+
+3) Provider-specific audit checklist
+- Compare claim volume to capacity and peer distribution.
+- Compare reimbursement per beneficiary against peer group.
+- Pull top-value claims and verify supporting documentation.
+- Review frequency distribution by beneficiary.
+- Check deductible collection and cost-sharing consistency.
+- Run duplicate-detection across beneficiary, date and codes.
+- Compare against size- and specialty-matched peers before escalation
+
+4) Caution
+This output supports audit prioritization rather than automatic fraud determination; final judgment rests with qualified human auditors."
+PRV52846,"1) Audit narrative
+Provider PRV52846 received a high prioritization score (0.998). The score is associated with Total Reimbursement, Max AdmDuration, Max ClaimDuration, IP Total Reimbursement, which may indicate elevated activity in: Temporal utilization, Coding complexity, Beneficiary case mix, Financial intensity. These drivers could warrant review but are not evidence of misconduct.
+
+2) Policy-grounded interpretation
+The model drivers align with the following review concepts: Excessive reimbursement intensity; High value reimbursement review; Deductible and cost sharing review; Age related utilization context; Diagnosis code intensity review; Case mix adjustment. Beneficiary case-mix variables are treated as context, and the overall pattern requires further review against peers.
+
+3) Provider-specific audit checklist
+- Compare reimbursement per beneficiary against peer group.
+- Pull top-value claims and verify supporting documentation.
+- Check deductible collection and cost-sharing consistency.
+- Compare age profile with peers.
+- Review distribution of diagnosis codes per claim.
+- Benchmark against case-mix-adjusted peers.
+- Compare against size- and specialty-matched peers before escalation
+
+4) Caution
+This output supports audit prioritization rather than automatic fraud determination; final judgment rests with qualified human auditors."
+PRV52340,"1) Audit narrative
+Provider PRV52340 received a high prioritization score (0.998). The score is associated with Total Reimbursement, Max AdmDuration, Total Claim Count, Unique AdmitDiag, which may indicate elevated activity in: Claim volume and repetition, Temporal utilization, Coding complexity, Financial intensity. These drivers could warrant review but are not evidence of misconduct.
+
+2) Policy-grounded interpretation
+The model drivers align with the following review concepts: Excessive reimbursement intensity; Claim volume outlier review; High value reimbursement review; Deductible and cost sharing review; Diagnosis code intensity review; Inpatient utilization anomaly. Beneficiary case-mix variables are treated as context, and the overall pattern requires further review against peers.
+
+3) Provider-specific audit checklist
+- Compare reimbursement per beneficiary against peer group.
+- Compare claim volume to capacity and peer distribution.
+- Pull top-value claims and verify supporting documentation.
+- Check deductible collection and cost-sharing consistency.
+- Review distribution of diagnosis codes per claim.
+- Check inpatient vs outpatient mix against peers.
+- Compare against size- and specialty-matched peers before escalation
+
+4) Caution
+This output supports audit prioritization rather than automatic fraud determination; final judgment rests with qualified human auditors."

@@ -1,0 +1,4 @@
+method,mean_top6_jaccard,identical_top6_share
+pure,0.759 ± 0.013,0.322 ± 0.035
+hybrid,0.837 ± 0.023,0.492 ± 0.053
+rule_only,0.941 ± 0.013,0.876 ± 0.019

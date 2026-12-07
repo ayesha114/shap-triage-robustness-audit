@@ -1,0 +1,6 @@
+size_quintile,providers,median_claims,positive_rate,AUC_model,AUC_claimcount_only
+Q1,1082,3.0,0.007,0.806,0.626
+Q2,1082,13.0,0.032,0.956,0.618
+Q3,1082,31.0,0.052,0.899,0.569
+Q4,1082,70.0,0.1,0.931,0.588
+Q5,1082,228.0,0.276,0.923,0.677
